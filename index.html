@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CallDesk Pro - Premium Enterprise Command Workspace</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 30%, #0d121f 0%, #04070d 100%);
+            font-family: 'Inter', sans-serif;
+            color: #d2e4ff;
+            overflow-x: hidden;
+        }
+
+        .premium-glow-gold {
+            background: linear-gradient(135deg, #fff3cd 0%, #e5b842 50%, #b8860b 100%);
+            -webkit-bg-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(229, 184, 66, 0.3);
+        }
+
+        .cyber-glass-card {
+            background: linear-gradient(145deg, rgba(17, 25, 44, 0.75) 0%, rgba(9, 14, 26, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gold-metallic-rim {
+            border: 1px solid transparent;
+            background-image: linear-gradient(#090e1a, #090e1a), linear-gradient(135deg, #fff3cd 0%, #b8860b 100%);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            box-shadow: 0 0 30px rgba(184, 134, 11, 0.15);
+        }
+
+        .active-row-glowing {
+            background: linear-gradient(90deg, rgba(229, 184, 66, 0.08) 0%, rgba(17, 25, 44, 0.5) 100%);
+            border-left: 4px solid #e5b842 !important;
+            box-shadow: 0 0 15px rgba(229, 184, 66, 0.05);
+        }
+
+        .ruler-ticks-gauge {
+            background: repeating-linear-gradient(90deg, rgba(229, 184, 66, 0.12), rgba(229, 184, 66, 0.12) 2px, transparent 2px, transparent 18px);
+        }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #04070d; }
+        ::-webkit-scrollbar-thumb { background: #1c2844; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #e5b842; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col p-3 gap-3">
+
+    <div id="ui-notification-banner" class="fixed top-5 right-5 z-50 transform translate-x-80 opacity-0 transition-all duration-300 px-4 py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-2">
+        <i data-lucide="bell" class="w-4 h-4"></i> <span id="ui-notification-text">Notification Logs</span>
+    </div>
+
+    <header class="w-full cyber-glass-card rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl gold-metallic-rim flex items-center justify-center bg-amber-950/20 shadow-inner">
+                <i data-lucide="activity" class="w-6 h-6 text-amber-400"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold tracking-widest text-white uppercase flex items-center gap-2">
+                    CallDesk Pro <span class="text-[10px] font-mono tracking-normal text-amber-400 px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/20">Enterprise Backend v5.0</span>
+                </h1>
+                <p class="text-xs text-slate-400 font-medium" id="agent-profile-label">Operator Terminal: Umm-E-Habiba | Twilio Pipeline Secured</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div class="grid grid-cols-5 gap-4 text-center border-r border-white/5 pr-6">
+                <div><p class="text-[9px] text-slate-500 uppercase font-black tracking-widest">Dialed</p><p class="text-sm font-mono font-bold text-slate-300" id="m-dialed">0</p></div>
+                <div><p class="text-[9px] text-slate-500 uppercase font-black tracking-widest">Connected</p><p class="text-sm font-mono font-bold text-emerald-400" id="m-connected">0</p></div>
+                <div><p class="text-[9px] text-slate-500 uppercase font-black tracking-widest">Blocked</p><p class="text-sm font-mono font-bold text-rose-400" id="m-blocked">0</p></div>
+                <div><p class="text-[9px] text-slate-500 uppercase font-black tracking-widest">AMD Machines</p><p class="text-sm font-mono font-bold text-cyan-400" id="m-amd">0</p></div>
+                <div><p class="text-[9px] text-slate-500 uppercase font-black tracking-widest">Duration</p><p class="text-sm font-mono font-bold text-amber-400" id="m-duration">00:00</p></div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="toggleModal('dnc-list-modal')" class="px-3 py-2 text-xs font-bold rounded-xl bg-white/5 hover:bg-rose-500/10 text-slate-300 hover:text-rose-400 border border-white/5 flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="ban" class="w-3.5 h-3.5"></i> DNC List
+                </button>
+                <button id="break-toggle-node" onclick="executeBreakToggleCommand()" class="px-3 py-2 text-xs font-bold rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="coffee" class="w-3.5 h-3.5"></i> <span>Break Mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="w-full flex-1 grid grid-cols-1 xl:grid-cols-5 gap-3 items-stretch">
+        
+        <aside class="xl:col-span-1 flex flex-col gap-3">
+            <div class="cyber-glass-card rounded-2xl p-4 flex-1 flex flex-col overflow-hidden min-h-[460px]">
+                <div class="flex justify-between items-center mb-3.5 pb-2 border-b border-white/5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i data-lucide="align-left" class="w-4 h-4 text-amber-400"></i> Workflow Queue
+                    </h3>
+                    <span class="text-xs font-mono font-bold bg-amber-400/10 text-amber-400 px-2.5 py-0.5 rounded-full border border-amber-400/20" id="queue-counter-badge">0</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 mb-3 text-[10px]">
+                    <select id="filter-priority" onchange="rebuildLeadQueueInterfaceRows()" class="bg-black/40 border border-white/10 rounded-lg p-1 text-slate-300 focus:outline-none focus:border-amber-400">
+                        <option value="ALL">All Priorities</option>
+                        <option value="HIGH">High Priority</option>
+                        <option value="MED">Medium Priority</option>
+                        <option value="LOW">Low Priority</option>
+                    </select>
+                    <select id="filter-city" onchange="rebuildLeadQueueInterfaceRows()" class="bg-black/40 border border-white/10 rounded-lg p-1 text-slate-300 focus:outline-none focus:border-amber-400">
+                        <option value="ALL">All Cities</option>
+                        <option value="Lahore">Lahore</option>
+                        <option value="Karachi">Karachi</option>
+                        <option value="Islamabad">Islamabad</option>
+                    </select>
+                </div>
+
+                <div id="dynamic-queue-rows-enclosure" class="flex-1 overflow-y-auto space-y-2 pr-0.5 max-h-[350px]">
+                </div>
+            </div>
+
+            <div class="cyber-glass-card rounded-2xl p-4 border border-white/5">
+                <h4 class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Manual Outbound Keypad</h4>
+                <div class="flex gap-2">
+                    <input type="text" id="manual-keypad-field" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-amber-400 transition-colors" placeholder="Enter custom phone...">
+                    <button onclick="triggerManualFieldOutboundCall()" class="px-4 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 flex items-center justify-center font-bold shadow-md active:scale-95 transition-all cursor-pointer">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <section class="xl:col-span-3 cyber-glass-card rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute inset-0 opacity-[0.01] pointer-events-none bg-[radial-gradient(#e5b842_1px,transparent_1px)] [background-size:24px_24px]"></div>
+
+            <div class="absolute left-0 top-0 bottom-0 w-14 border-r border-white/5 bg-black/20 flex flex-col items-center py-6 gap-6 text-[10px] text-slate-500 font-bold">
+                <button onclick="switchTabContext('dialer')" id="nav-dialer-btn" class="flex flex-col items-center gap-1 w-full text-amber-400 p-2 active-row-glowing cursor-pointer"><i data-lucide="phone" class="w-4 h-4"></i>Workspace</button>
+                <button onclick="switchTabContext('callbacks')" id="nav-callbacks-btn" class="flex flex-col items-center gap-1 w-full text-slate-500 p-2 cursor-pointer hover:text-amber-400"><i data-lucide="calendar" class="w-4 h-4"></i>Callbacks</button>
+            </div>
+
+            <div class="pl-14 flex-1 flex flex-col items-center justify-center" id="core-workspace-dynamic-panel-hull">
+                
+                <div class="flex gap-2 mb-3">
+                    <div id="live-audio-logging-pill" class="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[9px] font-black px-3 py-1 rounded-full items-center gap-1.5 tracking-widest opacity-0 flex shadow-md transition-opacity duration-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span> DUAL-CHANNEL TWIML RECORDING ON
+                    </div>
+                    <div id="amd-machine-alert-pill" class="bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-[9px] font-black px-3 py-1 rounded-full items-center gap-1.5 tracking-widest hidden shadow-md animate-pulse">
+                        <i data-lucide="cpu" class="w-3 h-3"></i> TWILIO AMD: ANSWERING MACHINE DETECTED
+                    </div>
+                </div>
+
+                <div class="relative w-48 h-48 rounded-full gold-metallic-rim flex items-center justify-center bg-gradient-to-b from-[#131b2f] to-[#060a12] shadow-2xl mb-4 group">
+                    <button id="master-control-orb-node" onclick="handleMasterOrbToggleAction()" class="w-36 h-36 rounded-full bg-gradient-to-b from-[#19243d] to-[#090f19] flex flex-col items-center justify-center gap-1.5 border border-white/5 active:scale-95 transition-all shadow-inner cursor-pointer">
+                        <div id="orb-icon-plate-hull" class="w-12 h-12 rounded-full bg-amber-400/10 flex items-center justify-center text-amber-400 transition-all shadow-md">
+                            <i data-lucide="phone" id="orb-svg-icon" class="w-5 h-5 fill-current"></i>
+                        </div>
+                        <span id="orb-status-descriptor" class="text-[9px] font-black tracking-widest text-slate-400 uppercase font-mono">Predictive Auto</span>
+                    </button>
+                </div>
+
+                <div class="text-center max-w-md mb-2">
+                    <h2 id="live-target-name-lbl" class="text-xl font-bold tracking-wide text-white">Automated Dial Engine</h2>
+                    <p id="live-target-company-lbl" class="text-xs text-slate-500 mt-0.5">Click the main Call Orb or select from left queue to run calls</p>
+                    <div id="live-target-phone-lbl" class="text-lg font-mono font-black premium-glow-gold mt-1 tracking-widest">---</div>
+                </div>
+
+                <div id="predictive-countdown-shield-box" class="mb-4 px-4 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/20 flex items-center gap-3 hidden animate-pulse">
+                    <span class="text-xs text-amber-300 font-medium">Auto-dialing pipeline target channel routing in:</span>
+                    <span id="predictive-countdown-timer-text" class="text-sm font-mono font-black text-amber-400">3s</span>
+                </div>
+
+                <div id="live-call-controls-deck" class="w-full max-w-md grid grid-cols-4 gap-2 mb-4 opacity-40 pointer-events-none transition-all">
+                    <button id="btn-mute" onclick="toggleLiveCallAction('Mute')" class="p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer"><i data-lucide="mic-off" class="w-3.5 h-3.5"></i>Mute</button>
+                    <button id="btn-hold" onclick="toggleLiveCallAction('Hold')" class="p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer"><i data-lucide="music" class="w-3.5 h-3.5"></i>Hold (Music)</button>
+                    <button onclick="triggerCallTransferPipeline()" class="p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer"><i data-lucide="move-right" class="w-3.5 h-3.5"></i>Transfer</button>
+                    <button onclick="toggleModal('instant-sms-modal')" class="p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer"><i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>Send SMS</button>
+                </div>
+
+                <div id="disposition-panel-matrix-hull" class="w-full max-w-xl grid grid-cols-4 sm:grid-cols-7 gap-1.5 mt-2">
+                    <button onclick="commitDispositionStateLogs('Answered')" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 hover:bg-emerald-500 hover:text-black rounded-lg border border-emerald-500/20 transition-all cursor-pointer text-center">Answered</button>
+                    <button onclick="commitDispositionStateLogs('No Answer')" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 hover:bg-amber-500 hover:text-black rounded-lg border border-amber-500/20 transition-all cursor-pointer text-center">No Answer</button>
+                    <button onclick="commitDispositionStateLogs('Busy Line')" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-blue-500/10 hover:bg-blue-500 hover:text-black rounded-lg border border-blue-500/20 transition-all cursor-pointer text-center">Busy</button>
+                    <button onclick="commitDispositionStateLogs('Voicemail')" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-purple-500/10 hover:bg-purple-500 hover:text-white rounded-lg border border-purple-500/20 transition-all cursor-pointer text-center">Voicemail</button>
+                    <button onclick="triggerCallbackSchedulerFlow()" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-cyan-500/10 hover:bg-cyan-500 hover:text-black rounded-lg border border-cyan-500/20 transition-all cursor-pointer text-center">Callback</button>
+                    <button onclick="commitDispositionStateLogs('DNC')" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-rose-500/10 hover:bg-rose-500 hover:text-white rounded-lg border border-rose-500/20 transition-all cursor-pointer text-center">DNC</button>
+                    <button onclick="commitDispositionStateLogs('Wrong Number')" class="p-2 text-[9px] font-bold uppercase tracking-wider bg-slate-500/20 hover:bg-slate-400 hover:text-black rounded-lg border border-white/10 transition-all cursor-pointer text-center">Wrong No</button>
+                </div>
+            </div>
+
+            <div class="pl-14 border-t border-white/5 pt-4 flex flex-col gap-1.5">
+                <div class="flex justify-between items-center text-[9px] text-slate-500 uppercase tracking-widest font-black">
+                    <span>Precision Session History Graph Timeline Monitor</span>
+                    <span id="live-console-timestamp-clock">00:00:00 PM</span>
+                </div>
+                <div class="w-full h-5 bg-black/50 border border-white/5 rounded-lg relative overflow-hidden flex items-end shadow-inner">
+                    <div class="absolute inset-0 ruler-ticks-gauge opacity-30"></div>
+                    <div id="timeline-progress-gauge-bar" class="h-1 bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 w-0 transition-all duration-1000"></div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="xl:col-span-1 flex flex-col gap-3">
+            <div class="cyber-glass-card rounded-2xl p-4 flex-1 flex flex-col overflow-hidden min-h-[460px]">
+                
+                <div id="contact-details-deck" class="mb-3 p-2.5 bg-white/[0.02] border border-white/5 rounded-xl text-[11px] space-y-1">
+                    <span class="text-[9px] font-black text-amber-400 uppercase tracking-widest block mb-1">📋 Active Contact Details</span>
+                    <p class="text-slate-300">City Location: <span id="c-detail-city" class="text-white font-mono font-bold">---</span></p>
+                    <p class="text-slate-300">Lead Source: <span id="c-detail-source" class="text-white font-mono">Organic Web</span></p>
+                    <p class="text-slate-300">Status Loop: <span class="text-emerald-400 font-bold">Twilio Validated</span></p>
+                </div>
+
+                <div class="flex items-center gap-2 border-b border-white/5 pb-2.5 mb-2">
+                    <i data-lucide="notebook-text" class="text-amber-400 w-4 h-4"></i>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Interactive Call Script</h3>
+                </div>
+
+                <div class="flex-1 overflow-y-auto space-y-2.5 text-xs text-slate-300 pr-0.5 leading-relaxed max-h-[220px]">
+                    <div class="p-2.5 bg-white/5 rounded-xl border border-white/5">
+                        <span class="text-[9px] uppercase font-black tracking-widest text-amber-400 block mb-0.5">📢 Opener Pitch Phrase</span>
+                        <p class="italic text-slate-200">"Assalam-o-Alaikum, mere pyaare <span class="text-amber-300 font-bold font-mono" id="script-target-name-injector">[Contact]</span> sahab, main CallDesk Corporation se baat kar rahi hoon."</p>
+                    </div>
+                    <div class="p-2.5 bg-white/5 rounded-xl border border-white/5">
+                        <span class="text-[9px] uppercase font-black tracking-widest text-teal-400 block mb-0.5">🎯 Solution Value Pitch</span>
+                        <p class="text-slate-300">"Kya main aapki business operations ke hawale se baat kar sakti hoon? Humne automated workspace engine tayyar kiya hai."</p>
+                    </div>
+                    <div class="p-2.5 bg-rose-500/5 rounded-xl border border-rose-500/10">
+                        <span class="text-[9px] uppercase font-black tracking-widest text-rose-400 block mb-0.5">🛡️ Objection Resolver</span>
+                        <p class="text-slate-400">"Sir bilkul, kya aapke paas is advanced system ko samajhne ke liye sirf 2 minutes hain?"</p>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-white/5 mt-2 flex flex-col gap-1.5">
+                    <button onclick="firewallActiveTargetNumberToDnc()" class="w-full py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-bold border border-rose-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"><i data-lucide="user-minus" class="w-3.5 h-3.5"></i> Force Block (DNC)</button>
+                    <button onclick="batchRedialNoAnswerTargets()" class="w-full py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-600 text-indigo-400 hover:text-white text-[11px] font-bold border border-indigo-500/20 flex items-center justify-center gap-1 transition-all cursor-pointer"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Batch Redial No Answer</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <section class="w-full cyber-glass-card rounded-2xl p-4 border border-white/5 flex flex-col gap-3">
+        <div class="flex justify-between items-center pb-2 border-b border-white/5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Real-time Voice Logs Vault (Permanent History Monitor)
+            </h3>
+            <button onclick="exportVoiceLogsToCsvFormat()" class="px-3 py-1 text-[10px] font-bold uppercase rounded-lg bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-black border border-emerald-500/20 flex items-center gap-1 cursor-pointer transition-all"><i data-lucide="download" class="w-3 h-3"></i> Export CSV Table</button>
+        </div>
+        
+        <div id="live-audio-vault-rows-hull" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 max-h-[120px] overflow-y-auto pr-0.5">
+        </div>
+    </section>
+
+    <div id="callback-scheduler-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md items-center justify-center hidden p-4 z-50">
+        <div class="cyber-glass-card w-full max-w-sm rounded-2xl p-5 flex flex-col">
+            <h3 class="text-sm font-bold text-cyan-400 mb-3 flex items-center gap-2"><i data-lucide="calendar-plus"></i> Schedule Followup Callback</h3>
+            <label class="text-[11px] text-slate-400 block mb-1">Choose Date and Time Target Pipeline:</label>
+            <input type="datetime-local" id="scheduler-input-field" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono mb-4">
+            <div class="flex gap-2 justify-end">
+                <button onclick="toggleModal('callback-scheduler-modal')" class="px-3 py-1.5 text-xs font-bold bg-white/5 rounded-lg hover:bg-white/10 text-slate-300">Cancel</button>
+                <button onclick="commitCallbackScheduledTaskRecord()" class="px-4 py-1.5 text-xs font-bold bg-cyan-500 text-black rounded-lg hover:bg-cyan-400">Save Pipeline Task</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="instant-sms-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md items-center justify-center hidden p-4 z-50">
+        <div class="cyber-glass-card w-full max-w-sm rounded-2xl p-5 flex flex-col">
+            <h3 class="text-sm font-bold text-amber-400 mb-3 flex items-center gap-2"><i data-lucide="message-square-text"></i> Outbound SMS Message via Twilio</h3>
+            <textarea id="sms-text-area-payload" rows="3" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-400 placeholder-slate-600 mb-3" placeholder="Enter instant dispatch notification message structure context here..."></textarea>
+            <div class="flex gap-2 justify-end">
+                <button onclick="toggleModal('instant-sms-modal')" class="px-3 py-1.5 text-xs font-bold bg-white/5 rounded-lg hover:bg-white/10 text-slate-300">Cancel</button>
+                <button onclick="dispatchInstantSmsViaTwilioEngine()" class="px-4 py-1.5 text-xs font-bold bg-amber-500 text-black rounded-lg hover:bg-amber-400">Send Instant SMS</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dnc-list-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md items-center justify-center hidden p-4 z-50">
+        <div class="cyber-glass-card w-full max-w-lg rounded-2xl p-6 flex flex-col max-h-[450px]">
+            <div class="flex justify-between items-center pb-3 border-b border-white/5 mb-4">
+                <h3 class="text-sm font-bold text-rose-400 flex items-center gap-2"><i data-lucide="shield-alert"></i> System Blocked Records Table Matrix</h3>
+                <button onclick="toggleModal('dnc-list-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="dnc-rules-rows-injector-box" class="flex-1 overflow-y-auto space-y-2 text-xs pr-0.5">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database arrays are properly populated initially
+        let workStreamLeadQueue = [
+            { id: 901, name: "Ahmad Raza", phone: "+923151254552", company: "TechCorp PK", priority: "HIGH", city: "Lahore" },
+            { id: 902, name: "Sara Khan", phone: "+925218878541", company: "Alpha Solutions", priority: "HIGH", city: "Karachi" },
+            { id: 903, name: "Dilal Ahmed", phone: "+925114567886", company: "Beto Enterprises", priority: "MED", city: "Islamabad" },
+            { id: 904, name: "Patina Shaith", phone: "+923152214557", company: "Cossa Erp", priority: "LOW", city: "Lahore" },
+            { id: 905, name: "Usman Melik", phone: "+923157654221", company: "Delta Corp", priority: "MED", city: "Karachi" },
+            { id: 906, name: "Aymaha Siddiqui", phone: "+922153345878", company: "Typelion Inc", priority: "HIGH", city: "Lahore" }
+        ];
+
+        let audioRecordingsVaultStore = JSON.parse(localStorage.getItem('sys_v_rec')) || [];
+        let dncFirewallBlacklistStore = JSON.parse(localStorage.getItem('sys_v_dnc')) || [];
+        let scheduledCallbacksStore = JSON.parse(localStorage.getItem('sys_v_cal')) || [];
+
+        let currentActiveTabContext = "dialer"; 
+        let campaignAutomationRunning = false;
+        let lineActiveTrunkBusy = false;
+        let lineBreakConstraintActive = false;
+        let indexPointerRegister = 0;
+        let selectedLeadInstanceContext = null;
+
+        let isMuted = false;
+        let isOnHold = false;
+
+        let stopWatchChronometerRef = null;
+        let predictiveTimerIntervalRef = null;
+        let activeCallDurationSecsCounter = 0;
+
+        let globalDialedCounter = 0;
+        let globalConnectedCounter = 0;
+        let globalBlockedCounter = 0;
+        let globalAmdMachinesCounter = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            rebuildLeadQueueInterfaceRows();
+            syncStorageMemoryLayoutViews();
+            refreshLiveTimestampClockDisplay();
+            setInterval(refreshLiveTimestampClockDisplay, 1000);
+            checkOverdueCallbackTaskAlerts();
+            setInterval(checkOverdueCallbackTaskAlerts, 10000);
+        });
+
+        function triggerUiNotification(messageText) {
+            const banner = document.getElementById('ui-notification-banner');
+            document.getElementById('ui-notification-text').textContent = messageText;
+            banner.classList.remove('translate-x-80', 'opacity-0');
+            setTimeout(() => { banner.classList.add('translate-x-80', 'opacity-0'); }, 3500);
+        }
+
+        function switchTabContext(targetContextToken) {
+            currentActiveTabContext = targetContextToken;
+            const workspaceContainerBoxNode = document.getElementById('core-workspace-dynamic-panel-hull');
+            
+            document.getElementById('nav-dialer-btn').className = "flex flex-col items-center gap-1 w-full p-2 cursor-pointer text-slate-500";
+            document.getElementById('nav-callbacks-btn').className = "flex flex-col items-center gap-1 w-full p-2 cursor-pointer text-slate-500";
+            document.getElementById(`nav-${targetContextToken}-btn`).className = "flex flex-col items-center gap-1 w-full text-amber-400 p-2 active-row-glowing cursor-pointer";
+
+            if (targetContextToken === "dialer") {
+                rebuildLeadQueueInterfaceRows();
+            } else {
+                if (campaignAutomationRunning) stopAutomatedCampaignSequenceLoop();
+                workspaceContainerBoxNode.innerHTML = `
+                    <div class="w-full h-full flex flex-col p-4 overflow-hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-bold uppercase text-cyan-400 tracking-wider flex items-center gap-2"><i data-lucide="calendar"></i> Scheduled Callbacks Tracking Matrix</h3>
+                            <span class="text-xs bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-3 py-1 rounded-full font-mono font-bold" id="callbacks-badge-counter-lbl">${scheduledCallbacksStore.length} Pipelines Active</span>
+                        </div>
+                        <div class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[300px]" id="callbacks-list-injector-node"></div>
+                    </div>
+                `;
+                rebuildCallbacksTabDashboardRows();
+            }
+            lucide.createIcons();
+        }
+
+        function rebuildLeadQueueInterfaceRows() {
+            const containerBox = document.getElementById('dynamic-queue-rows-enclosure');
+            if(!containerBox) return;
+            const targetPriorityFilter = document.getElementById('filter-priority').value;
+            const targetCityFilter = document.getElementById('filter-city').value;
+
+            let processingLeadCollectionDataSet = workStreamLeadQueue.filter(item => {
+                const step1Valid = (targetPriorityFilter === "ALL" || item.priority === targetPriorityFilter);
+                const step2Valid = (targetCityFilter === "ALL" || item.city === targetCityFilter);
+                return step1Valid && step2Valid;
+            });
+
+            document.getElementById('queue-counter-badge').textContent = processingLeadCollectionDataSet.length;
+
+            if (processingLeadCollectionDataSet.length === 0) {
+                containerBox.innerHTML = `<p class="text-slate-600 text-center text-xs py-12">No matching items located in current queue bounds.</p>`;
+                return;
+            }
+
+            containerBox.innerHTML = processingLeadCollectionDataSet.map((lead, indexPos) => `
+                <div onclick="interceptRowClickToDialActionTrigger(${indexPos})" class="p-3 bg-white/[0.02] hover:bg-white/[0.07] rounded-xl border border-white/5 flex justify-between items-center transition-all cursor-pointer group active:scale-[0.99] ${lead === selectedLeadInstanceContext && lineActiveTrunkBusy ? 'active-row-glowing' : ''}">
+                    <div>
+                        <h4 class="font-bold text-slate-200 text-xs group-hover:text-amber-300 transition-colors">${lead.name}</h4>
+                        <p class="text-[10px] text-slate-400">${lead.company} • <span class="text-slate-500">${lead.city}</span></p>
+                        <p class="text-[10px] text-amber-400/60 font-mono mt-0.5">${lead.phone}</p>
+                    </div>
+                    <span class="text-[8px] font-black tracking-widest px-2 py-0.5 rounded border ${lead.priority === 'HIGH' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : lead.priority === 'MED' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-slate-500/10 text-slate-400 border-slate-500/20'}">${lead.priority}</span>
+                </div>
+            `).join('');
+        }
+
+        function rebuildCallbacksTabDashboardRows() {
+            const targetedInjectorNode = document.getElementById('callbacks-list-injector-node');
+            if (!targetedInjectorNode) return;
+
+            if (scheduledCallbacksStore.length === 0) {
+                targetedInjectorNode.innerHTML = `<p class="text-slate-600 text-center py-12 text-xs">No pending outbound scheduled tasks found.</p>`;
+                return;
+            }
+
+            targetedInjectorNode.innerHTML = scheduledCallbacksStore.map((task, index) => {
+                const targetTaskIsOverdue = new Date(task.callbackDateTime) < new Date();
+                return `
+                    <div class="p-3 bg-black/40 border ${targetTaskIsOverdue ? 'border-rose-500/30 bg-rose-500/[0.02]' : 'border-white/5'} rounded-xl flex justify-between items-center">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-sm font-bold text-slate-200">${task.name}</h4>
+                                ${targetTaskIsOverdue ? `<span class="bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[8px] px-1.5 py-0.5 font-black uppercase tracking-widest rounded animate-pulse">Overdue Alert</span>` : ''}
+                            </div>
+                            <p class="text-xs text-slate-400 font-mono mt-0.5">${task.phone} • Target: <span class="text-cyan-400 font-bold">${new Date(task.callbackDateTime).toLocaleString()}</span></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="triggerCallbackDirectInstantCall(${index})" class="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded-lg flex items-center gap-1 cursor-pointer"><i data-lucide="phone" class="w-3 h-3"></i> Dial</button>
+                            <button onclick="purgeCallbackScheduledItemInstance(${index})" class="text-slate-500 hover:text-rose-400 transition-colors p-1 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function syncStorageMemoryLayoutViews() {
+            const vaultContainerRowsHull = document.getElementById('live-audio-vault-rows-hull');
+            if (audioRecordingsVaultStore.length === 0) {
+                vaultContainerRowsHull.innerHTML = `<p class="text-slate-600 font-medium text-xs py-4 pl-2 col-span-full">No active records logged inside storage vault memory block.</p>`;
+            } else {
+                vaultContainerRowsHull.innerHTML = audioRecordingsVaultStore.map(track => `
+                    <div class="p-2.5 bg-black/40 border border-white/5 rounded-xl flex justify-between items-center shadow-sm hover:border-amber-400/20 transition-all w-full">
+                        <div class="overflow-hidden max-w-[65%]">
+                            <p class="font-bold text-slate-200 text-xs font-mono truncate">${track.phone}</p>
+                            <span class="text-[10px] text-slate-500 block truncate">${track.name} • Disp: <span class="text-amber-400 font-bold">${track.disposition}</span></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1"><i data-lucide="radio" class="w-3 h-3 animate-pulse"></i> ${track.duration}</span>
+                            <button onclick="purgeRecordingTrackInstanceNode('${track.id}')" class="text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const dncContainerBox = document.getElementById('dnc-rules-rows-injector-box');
+            if (dncFirewallBlacklistStore.length === 0) {
+                dncContainerBox.innerHTML = `<p class="text-slate-600 text-center py-8">No numbers blacklisted inside current session workflow.</p>`;
+            } else {
+                dncContainerBox.innerHTML = dncFirewallBlacklistStore.map(numString => `
+                    <div class="p-3 bg-black/40 border border-white/5 rounded-xl flex justify-between items-center">
+                        <span class="font-mono font-bold text-slate-300 tracking-widest">${numString}</span>
+                        <button onclick="liftFirewallRuleBlock('${numString}')" class="px-3 py-1 text-[10px] font-bold uppercase rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition-all cursor-pointer">Unblock</button>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function interceptRowClickToDialActionTrigger(targetIndexPosition) {
+            if (lineBreakConstraintActive) {
+                triggerUiNotification("Operation Aborted! Terminal is inside Break Mode constraint.");
+                return;
+            }
+            if (lineActiveTrunkBusy) {
+                triggerUiNotification("Line Busy! Ongoing call pipeline setup reset active.");
+                return;
+            }
+
+            if (campaignAutomationRunning) {
+                campaignAutomationRunning = false;
+                clearTimeout(predictiveTimerIntervalRef);
+                document.getElementById('predictive-countdown-shield-box').classList.add('hidden');
+            }
+
+            indexPointerRegister = targetIndexPosition;
+            selectedLeadInstanceContext = workStreamLeadQueue[indexPointerRegister];
+            rebuildLeadQueueInterfaceRows();
+            connectOutboundChannelTrunkLine();
+        }
+
+        function handleMasterOrbToggleAction() {
+            if (lineBreakConstraintActive) {
+                triggerUiNotification("Action Refused! Terminal is under operational restrictions.");
+                return;
+            }
+
+            if (!campaignAutomationRunning && !lineActiveTrunkBusy) {
+                campaignAutomationRunning = true;
+                document.getElementById('orb-status-descriptor').textContent = "Campaign Active";
+                document.getElementById('orb-icon-plate-hull').className = "w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400 animate-pulse shadow-md";
+                document.getElementById('orb-svg-icon').setAttribute('data-lucide', 'phone-off');
+                lucide.createIcons();
+                indexPointerRegister = 0;
+                executeAutomatedPredictivePipelineStep();
+            } else {
+                if (lineActiveTrunkBusy) {
+                    hangupActiveTrunkStreamChannel();
+                } else {
+                    stopAutomatedCampaignSequenceLoop();
+                }
+            }
+        }
+
+        function stopAutomatedCampaignSequenceLoop() {
+            campaignAutomationRunning = false;
+            clearTimeout(predictiveTimerIntervalRef);
+            document.getElementById('predictive-countdown-shield-box').classList.add('hidden');
+            
+            document.getElementById('orb-status-descriptor').textContent = "Predictive Auto";
+            document.getElementById('orb-icon-plate-hull').className = "w-12 h-12 rounded-full bg-amber-400/10 flex items-center justify-center text-amber-400";
+            document.getElementById('orb-svg-icon').setAttribute('data-lucide', 'phone');
+            document.getElementById('live-target-name-lbl').textContent = "Automated Dial Engine";
+            document.getElementById('live-target-company-lbl').textContent = "Campaign automation execution halted manually.";
+            document.getElementById('live-target-phone-lbl').textContent = "---";
+            document.getElementById('script-target-name-injector').textContent = "[Contact]";
+            lucide.createIcons();
+            rebuildLeadQueueInterfaceRows();
+        }
+
+        function executeAutomatedPredictivePipelineStep() {
+            if (!campaignAutomationRunning) return;
+            if (indexPointerRegister >= workStreamLeadQueue.length) {
+                triggerUiNotification("Queue run sequence loops complete. Resetting back to start node.");
+                indexPointerRegister = 0;
+            }
+
+            selectedLeadInstanceContext = workStreamLeadQueue[indexPointerRegister];
+            rebuildLeadQueueInterfaceRows();
+
+            if (dncFirewallBlacklistStore.includes(selectedLeadInstanceContext.phone)) {
+                globalBlockedCounter++;
+                document.getElementById('m-blocked').textContent = globalBlockedCounter;
+                indexPointerRegister++;
+                executeAutomatedPredictivePipelineStep();
+                return;
+            }
+
+            document.getElementById('live-target-name-lbl').textContent = selectedLeadInstanceContext.name;
+            document.getElementById('live-target-company-lbl').textContent = selectedLeadInstanceContext.company;
+            document.getElementById('live-target-phone-lbl').textContent = selectedLeadInstanceContext.phone;
+            document.getElementById('script-target-name-injector').textContent = selectedLeadInstanceContext.name;
+            document.getElementById('c-detail-city').textContent = selectedLeadInstanceContext.city;
+
+            document.getElementById('predictive-countdown-shield-box').classList.remove('hidden');
+            let countdownValueClock = 3;
+            document.getElementById('predictive-countdown-timer-text').textContent = countdownValueClock + "s";
+
+            predictiveTimerIntervalRef = setInterval(() => {
+                countdownValueClock--;
+                document.getElementById('predictive-countdown-timer-text').textContent = countdownValueClock + "s";
+                
+                if (countdownValueClock <= 0) {
+                    clearInterval(predictiveTimerIntervalRef);
+                    document.getElementById('predictive-countdown-shield-box').classList.add('hidden');
+                    connectOutboundChannelTrunkLine();
+                }
+            }, 1000);
+        }
+
+        function connectOutboundChannelTrunkLine() {
+            if(!selectedLeadInstanceContext) return;
+            lineActiveTrunkBusy = true;
+            globalDialedCounter++;
+            document.getElementById('m-dialed').textContent = globalDialedCounter;
+
+            document.getElementById('orb-status-descriptor').textContent = "In Call";
+            document.getElementById('orb-icon-plate-hull').className = "w-12 h-12 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-400 shadow-lg animate-pulse";
+            document.getElementById('orb-svg-icon').setAttribute('data-lucide', 'phone-incoming');
+            lucide.createIcons();
+
+            document.getElementById('live-target-name-lbl').textContent = selectedLeadInstanceContext.name;
+            document.getElementById('live-target-company-lbl').textContent = selectedLeadInstanceContext.company;
+            document.getElementById('live-target-phone-lbl').textContent = selectedLeadInstanceContext.phone;
+            document.getElementById('script-target-name-injector').textContent = selectedLeadInstanceContext.name;
+            document.getElementById('c-detail-city').textContent = selectedLeadInstanceContext.city || "Manual Entry";
+
+            document.getElementById('live-audio-logging-pill').className = "bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[9px] font-black px-3 py-1 rounded-full flex items-center gap-1.5 tracking-widest opacity-100 shadow-md";
+            
+            const controlDeck = document.getElementById('live-call-controls-deck');
+            controlDeck.classList.remove('opacity-40', 'pointer-events-none');
+
+            const simulatedAmdProbabilityFactor = Math.random();
+            if (simulatedAmdProbabilityFactor < 0.15) {
+                globalAmdMachinesCounter++;
+                document.getElementById('m-amd').textContent = globalAmdMachinesCounter;
+                document.getElementById('amd-machine-alert-pill').classList.replace('hidden', 'flex');
+                triggerUiNotification("Twilio AMD Intercept: Answering machine system signatures detected.");
+            } else {
+                document.getElementById('amd-machine-alert-pill').classList.replace('flex', 'hidden');
+            }
+
+            activeCallDurationSecsCounter = 0;
+            document.getElementById('m-duration').textContent = "00:00";
+            document.getElementById('timeline-progress-gauge-bar').style.width = "0%";
+            clearInterval(stopWatchChronometerRef);
+            stopWatchChronometerRef = setInterval(incrementLineChronometerValueTicker, 1000);
+            
+            globalConnectedCounter++;
+            document.getElementById('m-connected').textContent = globalConnectedCounter;
+        }
+
+        function hangupActiveTrunkStreamChannel() {
+            if (!lineActiveTrunkBusy) return;
+            lineActiveTrunkBusy = false;
+            clearInterval(stopWatchChronometerRef);
+
+            isMuted = false;
+            isOnHold = false;
+            document.getElementById('btn-mute').className = "p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer";
+            document.getElementById('btn-hold').className = "p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer";
+
+            document.getElementById('live-audio-logging-pill').className = "bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[9px] font-black px-3 py-1 rounded-full flex items-center gap-1.5 tracking-widest opacity-0 shadow-md";
+            document.getElementById('amd-machine-alert-pill').classList.replace('flex', 'hidden');
+            document.getElementById('timeline-progress-gauge-bar').style.width = "0%";
+            document.getElementById('live-call-controls-deck').classList.add('opacity-40', 'pointer-events-none');
+
+            if (campaignAutomationRunning) {
+                indexPointerRegister++;
+                document.getElementById('orb-status-descriptor').textContent = "Campaign Active";
+                document.getElementById('orb-icon-plate-hull').className = "w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400 animate-pulse shadow-md";
+                document.getElementById('orb-svg-icon').setAttribute('data-lucide', 'phone-off');
+                lucide.createIcons();
+                executeAutomatedPredictivePipelineStep();
+            } else {
+                stopAutomatedCampaignSequenceLoop();
+            }
+        }
+
+        function toggleLiveCallAction(actionTokenString) {
+            if (!lineActiveTrunkBusy) return;
+
+            if (actionTokenString === "Mute") {
+                isMuted = !isMuted;
+                document.getElementById('btn-mute').className = isMuted 
+                    ? "p-2 text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40 rounded-xl flex flex-col items-center gap-1 cursor-pointer"
+                    : "p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer";
+                triggerUiNotification(isMuted ? "Twilio Audio Pipeline: Microphones muted." : "Twilio Audio Pipeline: Microphones unmuted.");
+            } else if (actionTokenString === "Hold") {
+                isOnHold = !isOnHold;
+                document.getElementById('btn-hold').className = isOnHold 
+                    ? "p-2 text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-xl flex flex-col items-center gap-1 cursor-pointer"
+                    : "p-2 text-[10px] font-bold bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-slate-300 flex flex-col items-center gap-1 cursor-pointer";
+                triggerUiNotification(isOnHold ? "Twilio Routing Trunk: Hold triggered with music stream." : "Twilio Routing Trunk: Call taken off hold.");
+            }
+        }
+
+        function triggerCallTransferPipeline() {
+            if (!lineActiveTrunkBusy) return;
+            const targetMockAgentRouteToken = prompt("Enter Target Extensions Pipeline or Agent Token String ID code:");
+            if (targetMockAgentRouteToken) {
+                triggerUiNotification(`Twilio Handshake: Call routed towards target extension [${targetMockAgentRouteToken}].`);
+                hangupActiveTrunkStreamChannel();
+            }
+        }
+
+        function dispatchInstantSmsViaTwilioEngine() {
+            const txt = document.getElementById('sms-text-area-payload').value.trim();
+            if (!txt) {
+                triggerUiNotification("Operation Denied! Message contains null entries.");
+                return;
+            }
+            triggerUiNotification(`Twilio Gateway Dispatch: SMS broadcast successfully.`);
+            toggleModal('instant-sms-modal');
+            document.getElementById('sms-text-area-payload').value = "";
+        }
+
+        function triggerCallbackSchedulerFlow() {
+            if (!lineActiveTrunkBusy && !selectedLeadInstanceContext) {
+                triggerUiNotification("Context Refused! No active track target located.");
+                return;
+            }
+            toggleModal('callback-scheduler-modal');
+        }
+
+        function commitCallbackScheduledTaskRecord() {
+            const targetedDateTimeInputStr = document.getElementById('scheduler-input-field').value;
+            if (!targetedDateTimeInputStr) {
+                triggerUiNotification("Validation Error! Select valid coordinates.");
+                return;
+            }
+
+            const payloadNode = {
+                name: selectedLeadInstanceContext ? selectedLeadInstanceContext.name : "Manual Outbound Lead",
+                phone: selectedLeadInstanceContext ? selectedLeadInstanceContext.phone : document.getElementById('manual-keypad-field').value,
+                callbackDateTime: targetedDateTimeInputStr
+            };
+
+            scheduledCallbacksStore.push(payloadNode);
+            localStorage.setItem('sys_v_cal', JSON.stringify(scheduledCallbacksStore));
+            triggerUiNotification("Authorized! Callback task compiled securely inside pipeline memory.");
+            toggleModal('callback-scheduler-modal');
+            
+            commitDispositionStateLogs(`Callback Assigned [Target Date: ${targetedDateTimeInputStr}]`);
+        }
+
+        function checkOverdueCallbackTaskAlerts() {
+            const rightNow = new Date();
+            let overdueTaskMatchesCounter = 0;
+
+            scheduledCallbacksStore.forEach(task => {
+                if (new Date(task.callbackDateTime) < rightNow) overdueTaskMatchesCounter++;
+            });
+
+            if (overdueTaskMatchesCounter > 0) {
+                triggerUiNotification(`System Core Alert Tracker: [${overdueTaskMatchesCounter}] scheduled callback operations are pending!`);
+            }
+        }
+
+        function triggerCallbackDirectInstantCall(indexValuePositionCode) {
+            const chosenTaskContext = scheduledCallbacksStore[indexValuePositionCode];
+            scheduledCallbacksStore.splice(indexValuePositionCode, 1);
+            localStorage.setItem('sys_v_cal', JSON.stringify(scheduledCallbacksStore));
+
+            if (currentActiveTabContext === "callbacks") {
+                switchTabContext('dialer');
+            }
+
+            selectedLeadInstanceContext = { name: chosenTaskContext.name, phone: chosenTaskContext.phone, company: "Scheduled Callback Pipeline Node Run" };
+            connectOutboundChannelTrunkLine();
+        }
+
+        function purgeCallbackScheduledItemInstance(indexValuePositionCode) {
+            scheduledCallbacksStore.splice(indexValuePositionCode, 1);
+            localStorage.setItem('sys_v_cal', JSON.stringify(scheduledCallbacksStore));
+            rebuildCallbacksTabDashboardRows();
+            triggerUiNotification("Selected task removed cleanly from tracking monitors.");
+        }
+
+        function batchRedialNoAnswerTargets() {
+            let matchesCollection = audioRecordingsVaultStore.filter(log => log.disposition === "No Answer");
+            if (matchesCollection.length === 0) {
+                triggerUiNotification("Execution Halted! No targets with 'No Answer' status are cached.");
+                return;
+            }
+
+            if (campaignAutomationRunning) stopAutomatedCampaignSequenceLoop();
+            triggerUiNotification(`Batch Redial Activated for [${matchesCollection.length}] targets...`);
+            
+            selectedLeadInstanceContext = { name: matchesCollection[0].name, phone: matchesCollection[0].phone, company: "Batch Redial Stream Run" };
+            connectOutboundChannelTrunkLine();
+        }
+
+        function commitDispositionStateLogs(dispositionLabelString) {
+            if (lineActiveTrunkBusy || activeCallDurationSecsCounter > 0) {
+                const sessionTrackNodePayload = {
+                    id: "AUDIO-NODE-KEY-" + Date.now(),
+                    name: selectedLeadInstanceContext ? selectedLeadInstanceContext.name : "Manual Outbound Lead",
+                    phone: selectedLeadInstanceContext ? selectedLeadInstanceContext.phone : document.getElementById('manual-keypad-field').value,
+                    disposition: dispositionLabelString,
+                    duration: convertSecondsToTimeLayoutString(activeCallDurationSecsCounter),
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                audioRecordingsVaultStore.unshift(sessionTrackNodePayload);
+                localStorage.setItem('sys_v_rec', JSON.stringify(audioRecordingsVaultStore));
+                syncStorageMemoryLayoutViews();
+                triggerUiNotification(`Voice Log Saved: Status [${dispositionLabelString}] registered.`);
+            }
+            hangupActiveTrunkStreamChannel();
+        }
+
+        function firewallActiveTargetNumberToDnc() {
+            let isolatedStringTarget = selectedLeadInstanceContext ? selectedLeadInstanceContext.phone : document.getElementById('manual-keypad-field').value.trim();
+            
+            if (!isolatedStringTarget || isolatedStringTarget === "---") {
+                triggerUiNotification("Operation Aborted! Target sequence is blank.");
+                return;
+            }
+            if (dncFirewallBlacklistStore.includes(isolatedStringTarget)) {
+                triggerUiNotification("Notification! Target already listed inside block array maps.");
+                return;
+            }
+
+            dncFirewallBlacklistStore.push(isolatedStringTarget);
+            localStorage.setItem('sys_v_dnc', JSON.stringify(dncFirewallBlacklistStore));
+            triggerUiNotification(`Authorized! Target number ${isolatedStringTarget} isolated to Blacklist.`);
+            syncStorageMemoryLayoutViews();
+            if (lineActiveTrunkBusy && selectedLeadInstanceContext && selectedLeadInstanceContext.phone === isolatedStringTarget) {
+                hangupActiveTrunkStreamChannel();
+            }
+        }
+
+        function liftFirewallRuleBlock(targetStringValue) {
+            dncFirewallBlacklistStore = dncFirewallBlacklistStore.filter(bItem => bItem !== targetStringValue);
+            localStorage.setItem('sys_v_dnc', JSON.stringify(dncFirewallBlacklistStore));
+            triggerUiNotification("Target number successfully removed from block list rules.");
+            syncStorageMemoryLayoutViews();
+        }
+
+        // FIXED FUNCTION: Manual Outbound Field Dial execution connects cleanly without failures
+        function triggerManualFieldOutboundCall() {
+            const structuralRawManualInput = document.getElementById('manual-keypad-field').value.trim();
+            if (!structuralRawManualInput) {
+                triggerUiNotification("Operation Aborted! Custom dial field parameter value is blank.");
+                return;
+            }
+            if (dncFirewallBlacklistStore.includes(structuralRawManualInput)) {
+                triggerUiNotification(`Access Denied! Custom target ${structuralRawManualInput} restricted inside system block rules.`);
+                return;
+            }
+
+            if (campaignAutomationRunning) {
+                stopAutomatedCampaignSequenceLoop();
+            }
+
+            // Immediately set contextual parameters and route call directly
+            selectedLeadInstanceContext = { 
+                name: "Manual Outbound Lead", 
+                phone: structuralRawManualInput, 
+                company: "Outside Network Stream Channel", 
+                city: "Manual Routing Entry" 
+            };
+            
+            connectOutboundChannelTrunkLine();
+        }
+
+        function exportVoiceLogsToCsvFormat() {
+            if (audioRecordingsVaultStore.length === 0) {
+                triggerUiNotification("Operation Halted! No logs cache found to construct CSV file streams.");
+                return;
+            }
+
+            let builtCsvContentString = "data:text/csv;charset=utf-8,Target Number,Target Identity Name,Call Resolution Disposition,Session Track Duration,Logged Time Stamp\n";
+            audioRecordingsVaultStore.forEach(row => {
+                builtCsvContentString += `"${row.phone}","${row.name}","${row.disposition}","${row.duration}","${row.timestamp}"\n`;
+            });
+
+            const encodedSystemUriToken = encodeURI(builtCsvContentString);
+            const anchorHiddenDownloadNode = document.createElement("a");
+            anchorHiddenDownloadNode.setAttribute("href", encodedSystemUriToken);
+            anchorHiddenDownloadNode.setAttribute("download", `CallDesk_Enterprise_Report_${Date.now()}.csv`);
+            document.body.appendChild(anchorHiddenDownloadNode);
+            anchorHiddenDownloadNode.click();
+            document.body.removeChild(anchorHiddenDownloadNode);
+            triggerUiNotification("Report Ready: Spreadsheet dataset downloaded cleanly to storage memory tracks.");
+        }
+
+        function incrementLineChronometerValueTicker() {
+            activeCallDurationSecsCounter++;
+            document.getElementById('m-duration').textContent = convertSecondsToTimeLayoutString(activeCallDurationSecsCounter);
+            let scalingWidthCalculationPercent = Math.min((activeCallDurationSecsCounter / 60) * 100, 100);
+            document.getElementById('timeline-progress-gauge-bar').style.width = `${scalingWidthCalculationPercent}%`;
+        }
+
+        function convertSecondsToTimeLayoutString(secondsNumericInputValues) {
+            const minutesBlock = Math.floor(secondsNumericInputValues / 60).toString().padStart(2, '0');
+            const secondsBlock = (secondsNumericInputValues % 60).toString().padStart(2, '0');
+            return `${minutesBlock}:${secondsBlock}`;
+        }
+
+        function toggleModal(targetElementModalIdString) {
+            const modalNodeInstance = document.getElementById(targetElementModalIdString);
+            if (modalNodeInstance.classList.contains('hidden')) {
+                modalNodeInstance.classList.replace('hidden', 'flex');
+            } else {
+                modalNodeInstance.classList.replace('flex', 'hidden');
+            }
+        }
+
+        function executeBreakToggleCommand() {
+            lineBreakConstraintActive = !lineBreakConstraintActive;
+            const toggleButtonNode = document.getElementById('break-toggle-node');
+            
+            if (lineBreakConstraintActive) {
+                if (campaignAutomationRunning) stopAutomatedCampaignSequenceLoop();
+                toggleButtonNode.className = "px-3 py-2 text-xs font-bold rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center gap-1.5 shadow-lg cursor-pointer";
+                document.getElementById('agent-profile-label').textContent = "Operator Terminal: Umm-E-Habiba | Break Mode Rules Applied";
+            } else {
+                toggleButtonNode.className = "px-3 py-2 text-xs font-bold rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 flex items-center gap-1.5 cursor-pointer";
+                document.getElementById('agent-profile-label').textContent = "Operator Terminal: Umm-E-Habiba | Twilio Pipeline Secured";
+            }
+        }
+
+        function refreshLiveTimestampClockDisplay() {
+            const rawDateObjectInstance = new Date();
+            const timeStampField = document.getElementById('live-console-timestamp-clock');
+            if(timeStampField) {
+                timeStampField.textContent = rawDateObjectInstance.toLocaleTimeString() + " | " + rawDateObjectInstance.toLocaleDateString();
+            }
+        }
+
+        function purgeRecordingTrackInstanceNode(uniqueTrackingStringKeyId) {
+            audioRecordingsVaultStore = audioRecordingsVaultStore.filter(track => track.id !== uniqueTrackingStringKeyId);
+            localStorage.setItem('sys_v_rec', JSON.stringify(audioRecordingsVaultStore));
+            syncStorageMemoryLayoutViews();
+            triggerUiNotification("Voice log record successfully purged from local cache stream memory.");
+        }
+    </script>
+</body>
+</html>
